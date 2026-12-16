@@ -30,7 +30,13 @@ def water_box(time_step, num_steps, temp):
     # Define a Langevin thermostat integrator
     integrator = LangevinMiddleIntegrator(temp * unit.kelvin, 1 / unit.picosecond, time_step * unit.picosecond)
 
-    platform = Platform.getPlatformByName('CUDA')
+    try:
+        platform = Platform.getPlatformByName('CUDA')
+        print("Platform: CUDA")
+    except Exception:
+        platform = Platform.getPlatformByName('CPU')
+        print("CUDA nem elérhető, visszaváltás CPU platformra.")
+        
     properties = {'Precision': 'mixed'}
 
     # Initialize simulation (omitting the platform forces OpenMM to pick the best choice for Mac)

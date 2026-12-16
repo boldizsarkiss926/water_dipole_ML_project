@@ -77,7 +77,7 @@ Minden parancsot a projekt gyökérkönyvtárából kell futtatni.
    python scripts/eval_results.py
    ```
 
-Ha valamelyik program "weights_only = true" szerű hibát dob vissza, a következő paranccsal lehet megoldani (csak egy adott terminálra működik):
+Ha valamelyik program "weights_only = true" szerű hibát dob vissza egy régebbi pytorch verziónál, a következő paranccsal lehet megoldani (csak egy adott terminálra működik):
    ```bash
    export TORCH_FORCE_NO_WEIGHTS_ONLY_LOAD=1
    ```
