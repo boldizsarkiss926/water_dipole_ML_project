@@ -1,0 +1,12 @@
+#
+
+schnetpack>=2.3.0
+lightning>=2.6.6
+pyscf>=2.15.1
+openmm>=8.6.1
+openmmtools>=0.27.1
+MDAnalysis>=2.11.0
+ase
+numpy
+matplotlib
+tabulate>=0.10.0

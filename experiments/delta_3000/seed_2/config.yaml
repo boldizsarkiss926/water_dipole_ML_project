@@ -1,0 +1,117 @@
+model:
+  representation:
+    radial_basis:
+      _target_: schnetpack.nn.radial.GaussianRBF
+      n_rbf: 20
+      cutoff: ${globals.cutoff}
+    _target_: schnetpack.representation.PaiNN
+    n_atom_basis: 64
+    n_interactions: 3
+    shared_interactions: false
+    shared_filters: false
+    cutoff_fn:
+      _target_: schnetpack.nn.cutoff.CosineCutoff
+      cutoff: ${globals.cutoff}
+  _target_: schnetpack.model.NeuralNetworkPotential
+  input_modules:
+  - _target_: schnetpack.atomistic.PairwiseDistances
+  output_modules:
+  - _target_: schnetpack.atomistic.DipoleMoment
+    dipole_key: ${globals.property_4}
+    n_in: ${model.representation.n_atom_basis}
+    predict_magnitude: false
+  postprocessors:
+  - _target_: schnetpack.transform.CastTo64
+data:
+  _target_: schnetpack.data.AtomsDataModule
+  datapath: ${hydra:runtime.cwd}/data/processed/water_multitemp_3000.db
+  data_workdir: null
+  batch_size: 128
+  num_train: 2500
+  num_val: 250
+  num_test: 250
+  num_workers: 7
+  num_val_workers: null
+  num_test_workers: null
+  train_sampler_cls: null
+  split_file: ${hydra:runtime.cwd}/data/processed/water_3000_split.npz
+  pin_memory: true
+  load_properties:
+  - ${globals.property_1}
+  - ${globals.property_2}
+  - ${globals.property_3}
+  - ${globals.property_4}
+  property_units:
+    hf_dipole_moment: 1
+    cc_dipole_moment: 1
+    Mulliken_charges: 1
+    delta: 1
+  transforms:
+  - _target_: schnetpack.transform.ASENeighborList
+    cutoff: ${globals.cutoff}
+  - _target_: schnetpack.transform.CastTo32
+logger:
+  tensorboard:
+    _target_: pytorch_lightning.loggers.tensorboard.TensorBoardLogger
+    save_dir: tensorboard/
+    name: default
+    version: 0
+seed: 2
+globals:
+  cutoff: 3.0
+  lr: 0.0001
+  property_1: hf_dipole_moment
+  property_2: cc_dipole_moment
+  property_3: Mulliken_charges
+  property_4: delta
+  model_path: water_dipole_model
+run:
+  work_dir: ./experiments/delta_3000
+  data_dir: ${hydra:runtime.cwd}/data
+  id: delta_3000
+  ckpt_path: null
+task:
+  _target_: schnetpack.task.AtomisticTask
+  optimizer_cls: torch.optim.AdamW
+  optimizer_args:
+    lr: ${globals.lr}
+  scheduler_cls: schnetpack.train.ReduceLROnPlateau
+  scheduler_args:
+    mode: min
+    factor: 0.5
+    patience: 15
+    min_lr: 1.0e-06
+  scheduler_monitor: val_loss
+  outputs:
+  - _target_: schnetpack.task.ModelOutput
+    name: ${globals.property_4}
+    loss_weight: 1
+    loss_fn:
+      _target_: torch.nn.MSELoss
+    metrics:
+      MAE:
+        _target_: torchmetrics.regression.MeanAbsoluteError
+trainer:
+  _target_: pytorch_lightning.Trainer
+  accelerator: auto
+  devices: 1
+  precision: 32
+  max_epochs: 600
+  default_root_dir: .
+callbacks:
+  model_checkpoint:
+    _target_: schnetpack.train.ModelCheckpoint
+    monitor: val_loss
+    save_top_k: 1
+    save_last: true
+    mode: min
+    verbose: false
+    dirpath: checkpoints
+    filename: '{epoch:02d}'
+    model_path: best_inference_model
+  early_stopping:
+    _target_: pytorch_lightning.callbacks.EarlyStopping
+    monitor: val_loss
+    patience: 50
+    mode: min
+    verbose: true

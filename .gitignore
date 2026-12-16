@@ -1,0 +1,40 @@
+# Virtuális környezet
+env/
+.venv/
+venv/
+
+# Python cache és fordított fájlok
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+
+# Nyers MD szimulációs fájlok (a data/processed/*.db fájlokat megtartjuk)
+data/raw/
+*.db-journal
+*.dcd
+*.xtc
+*.trr
+*.chk
+
+# Tanítási kimenetek felesleges fájljai
+# (A best_inference_model, tensorboard/, config.yaml és multirun.yaml megmarad)
+experiments/**/checkpoints/
+experiments/**/.hydra/
+experiments/**/cli.log
+experiments/**/splitting.lock
+experiments/**/water_dipole_model
+experiments/**/water_dipole_model.task
+
+outputs/
+multirun/
+lightning_logs/
+*.ckpt
+*.pt
+*.pth
+
+# Jupyter Notebook, IDE és operációs rendszer fájlok
+.ipynb_checkpoints/
+.vscode/
+.idea/
+.DS_Store
